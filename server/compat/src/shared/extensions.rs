@@ -4,8 +4,8 @@
 //! extension the Subsonic API serves is listed: API-key auth, form posts,
 //! transcode offsets, synced lyrics (`getLyricsBySongId`, version 2 adding
 //! word timing, singers and translations), playback reports, the
-//! index-based play queue, and the transcode decision and stream
-//! endpoints. Sound similarity (`getSonicSimilarTracks`, `findSonicPath`)
+//! index-based play queue, the transcode decision and stream endpoints,
+//! and each person's playlist folders. Sound similarity (`getSonicSimilarTracks`, `findSonicPath`)
 //! is listed only while it is served: sound analysis on and nine in ten
 //! of the library's tracks analysed ([`crate::sound::CompatSound::serves`]).
 
@@ -20,7 +20,7 @@ pub struct Extension {
 
 /// The extensions always served: songLyrics at versions 1 and 2, the rest
 /// at version 1.
-pub const ALWAYS: [Extension; 7] = [
+pub const ALWAYS: [Extension; 8] = [
     Extension {
         name: "apiKeyAuthentication",
         versions: &[1],
@@ -47,6 +47,10 @@ pub const ALWAYS: [Extension; 7] = [
     },
     Extension {
         name: "transcoding",
+        versions: &[1],
+    },
+    Extension {
+        name: "playlistFolders",
         versions: &[1],
     },
 ];

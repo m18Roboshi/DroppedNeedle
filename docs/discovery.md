@@ -263,7 +263,7 @@ The owner and anyone the playlist is shared with to edit see what each missing s
 
 Folders sort your playlists on the Playlists page. **New folder** makes one where you are, a folder can hold other folders, and a playlist's menu has **Move to folder**, which files it in one folder or puts it back at the top. A playlist sits in one folder at a time, so filing it elsewhere moves it. A folder's menu renames or deletes it; deleting one moves its folders up a level and puts its playlists back at the top. Searching the page looks through every playlist, wherever it is filed.
 
-Folders are yours alone: nobody else sees them, and filing a playlist changes nothing about it for anyone. You can file a playlist someone shared with you, or a public one, the same way as your own. Music apps still list your playlists without folders.
+Folders are yours alone: nobody else sees them, and filing a playlist changes nothing about it for anyone. You can file a playlist someone shared with you, or a public one, the same way as your own. Subsonic apps that support OpenSubsonic's playlist folders (the `playlistFolders` extension) show and change the same folders; other music apps list your playlists without them.
 
 ## Song links
 

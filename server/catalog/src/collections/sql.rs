@@ -698,6 +698,9 @@ droppedneedle_kernel::sql! {
          (user_id, playlist_id, folder_id, sort_order, placed_at) VALUES (?1, ?2, ?3, ?4, ?5) \
          ON CONFLICT (user_id, playlist_id) DO UPDATE SET folder_id = excluded.folder_id, \
          sort_order = excluded.sort_order, placed_at = excluded.placed_at";
+    /// Take user `?1`'s playlist `?2` out of folder `?3` (the top when NULL).
+    pub(super) UNPLACE = "DELETE FROM catalog_playlist_placements \
+         WHERE user_id = ?1 AND playlist_id = ?2 AND folder_id IS ?3";
     /// The place of user `?1`'s playlist `?2` in folder `?3`, when it is
     /// there.
     pub(super) OWN_PLACEMENT = "SELECT sort_order FROM catalog_playlist_placements \

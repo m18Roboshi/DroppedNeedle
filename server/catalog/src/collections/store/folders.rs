@@ -183,6 +183,66 @@ impl FolderStore {
             .await
     }
 
+    /// Place each playlist of `playlists`, in order, in `folder` (the top
+    /// when none), each at its own place or after the folder's items. A
+    /// playlist sits in one place, so one filed elsewhere moves here.
+    /// Nothing is placed when any playlist or the folder is missing to the
+    /// user.
+    pub async fn place(
+        &self,
+        user_id: &str,
+        playlists: Vec<(String, Option<i64>)>,
+        folder: Option<String>,
+    ) -> Result<FolderWrite<()>, StoreError> {
+        let user_id = user_id.to_owned();
+        let now = self.db.now_ms();
+        self.db
+            .write("playlist_folders.place", move |tx| {
+                if !readable_all(tx, &user_id, playlists.iter().map(|(id, _)| id))?
+                    || !own_folder(tx, &user_id, folder.as_deref())?
+                {
+                    return Ok(FolderWrite::Missing);
+                }
+                for (playlist_id, place) in &playlists {
+                    let place = match place {
+                        Some(place) => *place,
+                        None => next_place(tx, &user_id, folder.as_deref())?,
+                    };
+                    tx.execute(
+                        sql::PLACE.text(),
+                        params![user_id, playlist_id, folder, place, now],
+                    )?;
+                }
+                Ok(FolderWrite::Done(()))
+            })
+            .await
+    }
+
+    /// Take each playlist of `playlists` out of `folder` (the top when
+    /// none); one not there is not an error. Nothing changes when any
+    /// playlist or the folder is missing to the user.
+    pub async fn unplace(
+        &self,
+        user_id: &str,
+        playlists: Vec<String>,
+        folder: Option<String>,
+    ) -> Result<FolderWrite<()>, StoreError> {
+        let user_id = user_id.to_owned();
+        self.db
+            .write("playlist_folders.unplace", move |tx| {
+                if !readable_all(tx, &user_id, playlists.iter())?
+                    || !own_folder(tx, &user_id, folder.as_deref())?
+                {
+                    return Ok(FolderWrite::Missing);
+                }
+                for playlist_id in &playlists {
+                    tx.execute(sql::UNPLACE.text(), params![user_id, playlist_id, folder])?;
+                }
+                Ok(FolderWrite::Done(()))
+            })
+            .await
+    }
+
     /// File playlist `playlist_id` in `folder` alone, at the folder's end,
     /// out of every other folder; the top (none) takes it out of all.
     pub async fn move_to(

@@ -25,7 +25,9 @@ use crate::subsonic::records::{
 use crate::subsonic::share::ShareSigner;
 use crate::subsonic::views::{ViewAlbum, ViewArtist, ViewGenre, ViewRating, ViewTrack};
 use droppedneedle_auth::users::UsersDeps;
+use droppedneedle_catalog::collections::models::PlaylistFoldersResponse;
 use droppedneedle_catalog::collections::service::{SavedPlaylist, Visible};
+use droppedneedle_catalog::collections::store::folders::FolderChange;
 use droppedneedle_catalog::collections::store::ratings::{ItemRating, RatedKind};
 use droppedneedle_catalog::local::player::{
     AlbumIds, AlbumOrder, AlbumQuery, PlayerAlbum, PlayerIds, PlayerTrack, TrackOrder, TrackQuery,
@@ -1131,6 +1133,74 @@ impl SubsonicStore {
         user_id: &str,
     ) -> Result<(), CompatError> {
         self.library.delete_playlist(user_id, playlist_id).await
+    }
+
+    /// The user's playlist folders and placements.
+    pub async fn playlist_folders(
+        &self,
+        user_id: &str,
+    ) -> Result<PlaylistFoldersResponse, CompatError> {
+        self.library.playlist_folders(user_id).await
+    }
+
+    /// Make a playlist folder; answers its id.
+    pub async fn create_playlist_folder(
+        &self,
+        user_id: &str,
+        name: &str,
+        parent: Option<String>,
+        sort_order: Option<i64>,
+    ) -> Result<String, CompatError> {
+        self.library
+            .create_playlist_folder(user_id, name, parent, sort_order)
+            .await
+    }
+
+    /// Rename, move or reorder a playlist folder.
+    pub async fn update_playlist_folder(
+        &self,
+        user_id: &str,
+        folder_id: &str,
+        change: FolderChange,
+    ) -> Result<(), CompatError> {
+        self.library
+            .update_playlist_folder(user_id, folder_id, change)
+            .await
+    }
+
+    /// Delete a playlist folder.
+    pub async fn delete_playlist_folder(
+        &self,
+        user_id: &str,
+        folder_id: &str,
+    ) -> Result<(), CompatError> {
+        self.library
+            .delete_playlist_folder(user_id, folder_id)
+            .await
+    }
+
+    /// File playlists in a folder, or at the top.
+    pub async fn place_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<(String, Option<i64>)>,
+        folder: Option<String>,
+    ) -> Result<(), CompatError> {
+        self.library
+            .place_playlists(user_id, playlists, folder)
+            .await
+    }
+
+    /// Take playlists out of a folder, or the top.
+    pub async fn unplace_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<String>,
+        folder: Option<String>,
+    ) -> Result<(), CompatError> {
+        self.library
+            .unplace_playlists(user_id, playlists, folder)
+            .await
     }
 
     /// Cover bytes + content type of a playlist the user may read: the

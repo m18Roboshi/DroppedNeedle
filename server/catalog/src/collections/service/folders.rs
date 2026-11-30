@@ -107,6 +107,39 @@ impl CollectionsService<'_> {
         }
     }
 
+    /// File playlists in a folder (the top when none), each at its place
+    /// or after the folder's items, keeping their other placements.
+    pub async fn place_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<(String, Option<i64>)>,
+        folder: Option<String>,
+    ) -> Result<(), CollectionsError> {
+        written(
+            self.state
+                .stores
+                .folders
+                .place(user_id, playlists, folder)
+                .await?,
+        )
+    }
+
+    /// Take playlists out of a folder (the top when none).
+    pub async fn unplace_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<String>,
+        folder: Option<String>,
+    ) -> Result<(), CollectionsError> {
+        written(
+            self.state
+                .stores
+                .folders
+                .unplace(user_id, playlists, folder)
+                .await?,
+        )
+    }
+
     /// File a playlist in one folder only, or at the top. Answers the
     /// folders as they are now.
     pub async fn move_playlist(

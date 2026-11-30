@@ -1595,3 +1595,165 @@ async fn an_id_handed_out_before_turning_off_survives_a_new_data_key() {
     assert_eq!(eight.to_jf("album", "alb-2").await, handed);
     assert_eq!(eight.from_jf(&handed).await, Ok(named("album", "alb-2")));
 }
+
+/// OpenSubsonic playlistFolders: an app sees and changes the same folders
+/// as the web UI. A folder made in the app holds a playlist placed there,
+/// sortOrder pairs with playlistId, a folder moved into itself is code 0,
+/// an unknown folder or playlist 70, and a missing playlistId 10.
+/// A playlist sits in one folder, so adding it to another moves it.
+/// Removing a placement that is not there is no error, and deleting a
+/// folder moves its folders up a level.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn playlist_folders_reach_apps() {
+    let rig = app("compat-catalog-folders").await;
+    let web = player(&rig).await;
+    let web = [("authorization", web.as_str())];
+    let json = |text: String| -> Value { serde_json::from_str(&text).expect("json answer") };
+    let made = json(
+        subsonic(
+            &rig,
+            "createPlaylist",
+            &[("name", "Road Trip"), ("songId", "tr-trk-1")],
+        )
+        .await,
+    );
+    let playlist = made["subsonic-response"]["playlist"]["id"]
+        .as_str()
+        .expect("playlist id")
+        .to_owned();
+
+    let trips = json(subsonic(&rig, "createPlaylistFolder", &[("name", "Trips")]).await);
+    let trips = trips["subsonic-response"]["playlistFolder"]["id"]
+        .as_str()
+        .expect("folder id")
+        .to_owned();
+    let summer = json(
+        subsonic(
+            &rig,
+            "createPlaylistFolder",
+            &[("name", "Summer"), ("parentId", &trips), ("sortOrder", "5")],
+        )
+        .await,
+    );
+    assert_eq!(
+        summer["subsonic-response"]["playlistFolder"]["parentId"],
+        trips.as_str()
+    );
+    let summer = summer["subsonic-response"]["playlistFolder"]["id"]
+        .as_str()
+        .expect("folder id")
+        .to_owned();
+    subsonic(
+        &rig,
+        "addPlaylistToFolder",
+        &[
+            ("playlistId", &playlist),
+            ("playlistFolderId", &summer),
+            ("sortOrder", "3"),
+        ],
+    )
+    .await;
+
+    let (status, seen) = rig
+        .app
+        .call("GET", "/api/v3/playlist-folders", &web, None)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{seen}");
+    assert_eq!(
+        seen["placements"],
+        json!([{
+            "playlist_id": playlist.trim_start_matches("pl-"),
+            "folder_id": summer,
+            "sort_order": 3
+        }]),
+        "the web UI sees the app's placement"
+    );
+
+    let code =
+        |answer: String| -> Value { json(answer)["subsonic-response"]["error"]["code"].clone() };
+    assert_eq!(
+        code(
+            subsonic(
+                &rig,
+                "updatePlaylistFolder",
+                &[("playlistFolderId", &trips), ("parentId", &summer)],
+            )
+            .await
+        ),
+        0,
+        "not inside itself"
+    );
+    assert_eq!(
+        code(
+            subsonic(
+                &rig,
+                "addPlaylistToFolder",
+                &[("playlistId", &playlist), ("playlistFolderId", "nope")],
+            )
+            .await
+        ),
+        70
+    );
+    assert_eq!(
+        code(subsonic(&rig, "addPlaylistToFolder", &[("playlistFolderId", &trips)],).await),
+        10
+    );
+    assert_eq!(
+        code(
+            subsonic(
+                &rig,
+                "addPlaylistToFolder",
+                &[
+                    ("playlistId", &playlist),
+                    ("playlistFolderId", &trips),
+                    ("sortOrder", "1"),
+                    ("sortOrder", "2")
+                ],
+            )
+            .await
+        ),
+        10,
+        "one sortOrder for each playlistId"
+    );
+    // A playlist sits in one folder: adding it to another moves it.
+    for folder in [&trips, &summer] {
+        let placed = [
+            ("playlistId", playlist.as_str()),
+            ("playlistFolderId", folder.as_str()),
+            ("sortOrder", "3"),
+        ];
+        subsonic(&rig, "addPlaylistToFolder", &placed).await;
+        let listed = json(subsonic(&rig, "getPlaylistFolders", &[]).await);
+        assert_eq!(
+            listed["subsonic-response"]["playlistFolders"]["playlistPlacement"],
+            json!([{"playlistId": playlist, "playlistFolderId": folder, "sortOrder": 3}]),
+            "moved, not added"
+        );
+    }
+    let removed = json(
+        subsonic(
+            &rig,
+            "removePlaylistFromFolder",
+            &[("playlistId", &playlist), ("playlistFolderId", &trips)],
+        )
+        .await,
+    );
+    assert_eq!(removed["subsonic-response"]["status"], "ok", "{removed}");
+
+    subsonic(
+        &rig,
+        "deletePlaylistFolder",
+        &[("playlistFolderId", &trips)],
+    )
+    .await;
+    let listed = json(subsonic(&rig, "getPlaylistFolders", &[]).await);
+    assert_eq!(
+        listed["subsonic-response"]["playlistFolders"],
+        json!({
+            "playlistFolder": [{"id": summer, "name": "Summer", "sortOrder": 5}],
+            "playlistPlacement": [{"playlistId": playlist, "playlistFolderId": summer, "sortOrder": 3}]
+        }),
+        "the folder moved up a level, the placement kept"
+    );
+    rig.stop().await;
+}

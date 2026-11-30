@@ -17,7 +17,7 @@
 //! |---|---|---|---|
 //! | ping | ok | yes | auth probe |
 //! | getLicense | license | yes | static valid:true |
-//! | getOpenSubsonicExtensions | openSubsonicExtensions | PUBLIC | 7 extensions, sonicSimilarity the 8th while sound serves apps; songLyrics 1 and 2, the rest v1 |
+//! | getOpenSubsonicExtensions | openSubsonicExtensions | PUBLIC | 8 extensions, sonicSimilarity the 9th while sound serves apps; songLyrics 1 and 2, the rest v1 |
 //! | getMusicFolders | musicFolders | yes | only folder 1; others 70 |
 //! | getArtists/getIndexes | artists/indexes | yes | article-stripped A-Z buckets |
 //! | getArtist/getAlbum/getSong | artist/album/song | yes | artist embeds albums, album embeds songs |
@@ -32,6 +32,9 @@
 //! | getPlaylists/getPlaylist | playlists/playlist | yes | streamable-only counts (#181) |
 //! | createPlaylist | playlist | yes | with playlistId = rewrite the served songs, hidden ones kept |
 //! | updatePlaylist/deletePlaylist | ok | yes | rename/public/add/remove-by-index (served songs) |
+//! | getPlaylistFolders | playlistFolders | yes | extension playlistFolders:1 (draft); the caller's own, `username` ignored |
+//! | create/update/deletePlaylistFolder | playlistFolder/ok | yes | caller's folders; other ids 70, a move into itself 0 |
+//! | addPlaylistToFolder/removePlaylistFromFolder | ok | yes | any playlist the caller may read; sortOrder paired with playlistId |
 //! | star/unstar | ok | yes | prefix-routed, deduped; empty -> 10 |
 //! | getStarred2/getStarred | starred2/starred | yes | ID3 vs file shapes |
 //! | setRating | ok | yes | per user, 1-5; 0 clears; unknown target 70 |
@@ -91,7 +94,7 @@
 //! - getOpenSubsonicExtensions lists every served extension, at version 1
 //!   except songLyrics (1 and 2): apiKeyAuthentication, formPost,
 //!   transcodeOffset, songLyrics, playbackReport, indexBasedQueue,
-//!   transcoding, and sonicSimilarity only while sound analysis is on and
+//!   transcoding, playlistFolders, and sonicSimilarity only while sound analysis is on and
 //!   has analysed nine in ten of the library's tracks. Feishin asks
 //!   `getLyricsBySongId` for word timing only when songLyrics lists
 //!   version 2.
@@ -117,6 +120,7 @@ pub mod advanced;
 pub mod auth;
 pub mod browse;
 pub mod error;
+pub mod folders;
 pub mod ids;
 pub mod library;
 pub mod media;
@@ -248,6 +252,24 @@ pub static ENDPOINTS: &[Endpoint] = &[
     Endpoint::envelope("createplaylist", |c| Box::pin(library::create_playlist(c))),
     Endpoint::envelope("updateplaylist", |c| Box::pin(library::update_playlist(c))),
     Endpoint::envelope("deleteplaylist", |c| Box::pin(library::delete_playlist(c))),
+    Endpoint::envelope("getplaylistfolders", |c| {
+        Box::pin(folders::playlist_folders(c))
+    }),
+    Endpoint::envelope("createplaylistfolder", |c| {
+        Box::pin(folders::create_playlist_folder(c))
+    }),
+    Endpoint::envelope("updateplaylistfolder", |c| {
+        Box::pin(folders::update_playlist_folder(c))
+    }),
+    Endpoint::envelope("deleteplaylistfolder", |c| {
+        Box::pin(folders::delete_playlist_folder(c))
+    }),
+    Endpoint::envelope("addplaylisttofolder", |c| {
+        Box::pin(folders::add_playlist_to_folder(c))
+    }),
+    Endpoint::envelope("removeplaylistfromfolder", |c| {
+        Box::pin(folders::remove_playlist_from_folder(c))
+    }),
     Endpoint::envelope("star", |c| Box::pin(library::star(c, true))),
     Endpoint::envelope("unstar", |c| Box::pin(library::star(c, false))),
     Endpoint::envelope("getstarred2", |c| Box::pin(library::starred2(c))),

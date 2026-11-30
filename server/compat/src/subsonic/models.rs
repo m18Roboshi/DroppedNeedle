@@ -983,3 +983,40 @@ pub struct SDirectory {
     /// Entries.
     pub child: Vec<SChild>,
 }
+
+/// One of the caller's playlist folders (extension playlistFolders:1).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SPlaylistFolder {
+    /// Folder id.
+    pub id: String,
+    /// Name.
+    pub name: String,
+    /// The folder it sits in; left out at the top.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parentId: Option<String>,
+    /// Its place among its parent's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sortOrder: Option<i64>,
+}
+
+/// Where the caller filed one playlist (extension playlistFolders:1).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SPlaylistPlacement {
+    /// Prefixed playlist id.
+    pub playlistId: String,
+    /// The folder; left out for a placement at the top.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub playlistFolderId: Option<String>,
+    /// Its place among the folder's items.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sortOrder: Option<i64>,
+}
+
+/// getPlaylistFolders payload (extension playlistFolders:1).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct SPlaylistFolders {
+    /// Every folder, flat.
+    pub playlistFolder: Vec<SPlaylistFolder>,
+    /// Every placement.
+    pub playlistPlacement: Vec<SPlaylistPlacement>,
+}

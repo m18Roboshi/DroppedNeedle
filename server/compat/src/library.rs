@@ -14,7 +14,9 @@ use std::sync::Arc;
 
 use droppedneedle_catalog::artwork::ArtworkService;
 use droppedneedle_catalog::artwork::covers::{CoverArt, CoverLookup};
+use droppedneedle_catalog::collections::models::PlaylistFoldersResponse;
 use droppedneedle_catalog::collections::service::{CollectionsService, SavedPlaylist, Visible};
+use droppedneedle_catalog::collections::store::folders::FolderChange;
 use droppedneedle_catalog::collections::store::play_marks::MarkScope;
 use droppedneedle_catalog::collections::store::playlists::NewEntry;
 use droppedneedle_catalog::collections::store::ratings::{ItemRating, RatedKind};
@@ -862,6 +864,76 @@ impl CompatLibrary {
         playlist_id: &str,
     ) -> Result<(), CompatError> {
         Ok(self.service().delete_playlist(user_id, playlist_id).await?)
+    }
+
+    /// The user's playlist folders and placements.
+    pub async fn playlist_folders(
+        &self,
+        user_id: &str,
+    ) -> Result<PlaylistFoldersResponse, CompatError> {
+        Ok(self.service().folders(user_id).await?)
+    }
+
+    /// Make one of the user's playlist folders; answers its id.
+    pub async fn create_playlist_folder(
+        &self,
+        user_id: &str,
+        name: &str,
+        parent: Option<String>,
+        sort_order: Option<i64>,
+    ) -> Result<String, CompatError> {
+        Ok(self
+            .service()
+            .create_folder_at(user_id, name, parent, sort_order)
+            .await?)
+    }
+
+    /// Rename, move or reorder one of the user's playlist folders.
+    pub async fn update_playlist_folder(
+        &self,
+        user_id: &str,
+        folder_id: &str,
+        change: FolderChange,
+    ) -> Result<(), CompatError> {
+        Ok(self
+            .service()
+            .update_folder(user_id, folder_id, change)
+            .await?)
+    }
+
+    /// Delete one of the user's playlist folders.
+    pub async fn delete_playlist_folder(
+        &self,
+        user_id: &str,
+        folder_id: &str,
+    ) -> Result<(), CompatError> {
+        Ok(self.service().delete_folder(user_id, folder_id).await?)
+    }
+
+    /// File playlists in one of the user's folders, or at the top.
+    pub async fn place_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<(String, Option<i64>)>,
+        folder: Option<String>,
+    ) -> Result<(), CompatError> {
+        Ok(self
+            .service()
+            .place_playlists(user_id, playlists, folder)
+            .await?)
+    }
+
+    /// Take playlists out of one of the user's folders, or the top.
+    pub async fn unplace_playlists(
+        &self,
+        user_id: &str,
+        playlists: Vec<String>,
+        folder: Option<String>,
+    ) -> Result<(), CompatError> {
+        Ok(self
+            .service()
+            .unplace_playlists(user_id, playlists, folder)
+            .await?)
     }
 
     /// Remove entries by id from a playlist the user owns.

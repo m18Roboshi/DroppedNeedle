@@ -135,6 +135,12 @@
               "versions": [
                 1
               ]
+            },
+            {
+              "name": "playlistFolders",
+              "versions": [
+                1
+              ]
             }
           ],
           "serverVersion": "re:\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?",
