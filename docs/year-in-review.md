@@ -8,6 +8,7 @@ Your year in review is one long page of your own listening for a calendar year: 
 - [What counts](#what-counts)
 - [The calendar](#the-calendar)
 - [Who sees it](#who-sees-it)
+- [Playing your year](#playing-your-year)
 - [Saving an image](#saving-an-image)
 - [Forgetting and deleting](#forgetting-and-deleting)
 
@@ -44,6 +45,17 @@ The year runs from 1 January to 31 December in your device's time zone, so a pla
 Only you. Nobody else can open your year, an admin included, and nothing on the page compares you with anyone else on the server.
 
 The Wrapped API an admin can set up for outside services is a separate thing (see [Wrapped API](accounts-and-sign-in.md#wrapped-api)).
+
+## Playing your year
+
+**Play your year**, at the top of the page, opens your year as a story: one fact to a card, full screen, in the order of the page, ending on a summary. The card on Profile opens it too. Each card moves on by itself after a few seconds.
+
+- **On a phone:** tap the right side or swipe left for the next card, tap the left side or swipe right to go back, hold to pause, and swipe down to close.
+- **On a computer:** the story is a card in the middle of the screen with buttons beside it. The arrow keys move, Space pauses and Escape closes.
+
+With reduced motion set on your device, the cards don't move on by themselves.
+
+**Share this card** draws the card shown as an image (1080 by 1920) on your device and opens the share sheet, or saves the image where the browser can't share files. The summary card shares the Story image below. As with Save image, the cards show no name or server address, and nothing is uploaded.
 
 ## Saving an image
 

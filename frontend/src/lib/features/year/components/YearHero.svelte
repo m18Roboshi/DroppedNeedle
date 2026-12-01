@@ -1,7 +1,7 @@
 <!--
 	The top of a year's page: the year in the display face, "SO FAR" while
-	it is open, the days it covers, its counts, the year switch, and the
-	No. 1 album on its sleeve.
+	it is open, the days it covers, its counts, Play your year (opened at
+	once by `?story`), the year switch, and the No. 1 album on its sleeve.
 -->
 <script lang="ts">
 	import type { YearReview } from '$lib/features/year/queries/year.svelte';
@@ -10,7 +10,9 @@
 	import Tape from '$lib/ui/Tape.svelte';
 	import VinylSleeve from '$lib/ui/VinylSleeve.svelte';
 	import { albumHref } from '$lib/utils/entityRoutes';
+	import { page } from '$app/state';
 	import SaveImageButton from './SaveImageButton.svelte';
+	import StoryButton from './StoryButton.svelte';
 	import YearSwitch from './YearSwitch.svelte';
 	import { count, day, hours, plays } from './yearFormat';
 
@@ -42,7 +44,8 @@
 		</p>
 		<StatRow {stats} label="Your year in numbers" class="yr-hero__stats" />
 		<div class="yr-hero__actions">
-			<SaveImageButton {review} look="primary" />
+			<StoryButton {review} autoOpen={page.url.searchParams.has('story')} />
+			<SaveImageButton {review} look="outline" />
 			<YearSwitch {years} year={review.year} />
 		</div>
 	</div>

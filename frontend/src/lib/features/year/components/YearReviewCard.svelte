@@ -1,7 +1,8 @@
 <!--
 	The way into a person's year from Profile: this year, its plays and
 	hours so far, and Open. It shows all year, under the review's minimum
-	too; the counts wait for the read and are left out if it fails.
+	too; the counts wait for the read and are left out if it fails. A year
+	with enough plays opens on its story.
 -->
 <script lang="ts">
 	import { ArrowRight } from 'lucide-svelte';
@@ -18,7 +19,9 @@
 <Card
 	variant="paper"
 	padding="none"
-	href={withBasePath('/your-year')}
+	href={withBasePath(
+		review && review.state !== 'too_few_plays' ? '/your-year?story' : '/your-year'
+	)}
 	aria-label="Your year {year}"
 >
 	<div class="yr-card__row">
