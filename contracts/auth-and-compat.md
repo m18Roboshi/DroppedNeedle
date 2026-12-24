@@ -153,7 +153,10 @@ readiness/held-queue change. Read `AGENTS.md` first.
   after 90 days; import-folder copies are the user's own (never pruned; leave
   only on discard or once the library holds their exact bytes). Active items
   are never removed mid-action; held files are judged gone only on filesystem
-  not-found (never read errors). `Gate::HeldRetry` auto-retries library-blocked
+  not-found (never read errors). A person's Import replaces a library copy only
+  when AcoustID names its recording; otherwise the file waits as
+  `fingerprint_unconfirmed` for its own "Use this file", which bulk Import and
+  Re-check never press. `Gate::HeldRetry` auto-retries library-blocked
   held files (uploads/import-folder with no track matches place local-only from
   tags with no identification; never places onto an album the user moved it
   from or adds a second copy; replaces an existing copy only to finish an
