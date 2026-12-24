@@ -28,7 +28,8 @@ rate limit, MetaBrainz/ListenBrainz budget, or background loop change. Read
   route, or kept album). Reads tracks only when `snapshot_id` changed or once a
   day (Liked Songs newest-first until first already-taken song), appends new
   tracks atomically with `catalog_playlist_source_songs` (Liked Songs at top),
-  never removes/reorders/duplicates. Plain users require admin grant approval
+  never removes/reorders/duplicates. An imported ListenBrainz playlist syncs
+  through the same job, read once a day, Spotify on or off. Plain users require admin grant approval
   before requesting (still resolving albums). Each pass caps at 25 song
   requests, 25 album lookups, and 25 MB reads; waits on full quota; never
   re-asks a followed-up song, except once by itself when the library holds
