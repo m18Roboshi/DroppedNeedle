@@ -4,21 +4,7 @@ import { fakeApi, type RouteData } from '$lib/test/api';
 import { renderWithQuery } from '$lib/test/render';
 import { authStore } from '$lib/stores/authStore.svelte';
 import { toAuthUser } from '$lib/features/auth/queries/types';
-
-const invalidated = vi.hoisted(() => vi.fn());
-vi.mock('$lib/queries/QueryClient', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('$lib/queries/QueryClient')>();
-	return {
-		...actual,
-		invalidateQueriesWithPersister: (...args: unknown[]) => {
-			invalidated(...args);
-			return actual.invalidateQueriesWithPersister(
-				...(args as Parameters<typeof actual.invalidateQueriesWithPersister>)
-			);
-		}
-	};
-});
-
+import { queryClient } from '$lib/queries/QueryClient';
 import ApprovalBatchCard from './ApprovalBatchCard.svelte';
 
 type Card = RouteData<'GET /api/v3/requests/approvals/batches'>['cards'][number];
@@ -46,7 +32,6 @@ const CARD: Card = {
 
 beforeEach(() => {
 	localStorage.clear();
-	invalidated.mockClear();
 	authStore.setUser(
 		toAuthUser({
 			id: 'admin-1',
@@ -198,6 +183,7 @@ describe('an approval card', () => {
 				}
 			]
 		};
+		const invalidated = vi.spyOn(queryClient, 'invalidateQueries');
 		await renderWithQuery(ApprovalBatchCard, { card: trackCard });
 
 		await expect.element(page.getByText('2 songs', { exact: true })).toBeVisible();

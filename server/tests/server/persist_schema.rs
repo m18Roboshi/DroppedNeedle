@@ -16273,7 +16273,7 @@ fn held_tags_unsupported_upgrade_preserves_rows_and_accepts_reason() {
     assert_eq!(schema_rows(&connection), schema_rows(&fresh));
 
     // Pre-0241 row survives with all columns, including file stats and 0239 audio specs.
-    let pre: (
+    type HeldRow = (
         String,
         String,
         Option<i64>,
@@ -16281,7 +16281,8 @@ fn held_tags_unsupported_upgrade_preserves_rows_and_accepts_reason() {
         Option<i64>,
         Option<i64>,
         Option<i64>,
-    ) = connection
+    );
+    let pre: HeldRow = connection
         .query_row(
             "SELECT root, reason, file_size, file_modified_at, sample_rate, bit_depth, bit_rate
                  FROM acquire_held_files WHERE id = 10",

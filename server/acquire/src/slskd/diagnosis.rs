@@ -22,6 +22,9 @@ const DIAGNOSIS_SAMPLE: usize = 10;
 /// when none of the direct probes hit.
 const DIAGNOSIS_WALK_SAMPLE: usize = 3;
 
+/// A transfer with its recency and its place in the listing.
+type LatestTransfer<'a> = ((i64, i64), usize, &'a SlskdTransfer);
+
 /// Mount cross-check outcome. Best-effort: diagnosing never raises.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MountDiagnosis {
@@ -83,8 +86,7 @@ impl<T: SlskdHttp> SlskdRepository<T> {
 
         // Keep only completed-succeeded transfers, deduplicated to the latest
         // record per (username, normalized path), sorted newest-first.
-        let mut latest_by_key: HashMap<(&str, String), ((i64, i64), usize, &SlskdTransfer)> =
-            HashMap::new();
+        let mut latest_by_key: HashMap<(&str, String), LatestTransfer<'_>> = HashMap::new();
         for (index, transfer) in transfers.iter().enumerate() {
             if !is_completed_succeeded(transfer) {
                 continue;
@@ -114,8 +116,7 @@ impl<T: SlskdHttp> SlskdRepository<T> {
             };
         }
 
-        let mut unique: Vec<((i64, i64), usize, &SlskdTransfer)> =
-            latest_by_key.into_values().collect();
+        let mut unique: Vec<LatestTransfer<'_>> = latest_by_key.into_values().collect();
         unique.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
         let completed_count = unique.len();
 
