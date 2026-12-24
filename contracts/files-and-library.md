@@ -200,7 +200,10 @@ first.
   a time once quiet for 3 minutes, never while a scan runs, via drop import
   steps (unplaced -> local-only). Files leave the folder ONLY once the publish
   journal holds their exact bytes hashed beneath the folder and unchanged up to
-  unlink. Unowned, admin-only, active only while still configured.
+  unlink. Unowned, admin-only, active only while still configured. A folder that is not
+  one album (unidentified, holding songs tagged with another album than the one
+  found, or over 60 files) is split into one item per album
+  tag and album artist, its untagged files held together and its sidecars left.
 
 ## Loudness and sound analysis
 
